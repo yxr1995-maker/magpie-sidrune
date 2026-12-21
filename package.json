@@ -1,1 +1,53 @@
-{"bugs":{"url":"https://github.com/yxr1995-maker/magpie-sidrune/issues"},"description":"Sidrune AI provider for Magpie with native welfare check-in (sign-in, lottery, welfare exchange)","engines":{"node":">=22"},"exports":{".":"./opencode2.mjs"},"files":["index.mjs","opencode2.mjs","src","scripts","README.md","CHANGELOG.md","LICENSE"],"homepage":"https://github.com/yxr1995-maker/magpie-sidrune#readme","keywords":["opencode","opencode-plugin","magpie","sidrune","checkin"],"license":"MIT","magpie":{"maxConcurrency":2},"main":"./index.mjs","name":"magpie-sidrune","repository":{"type":"git","url":"git+https://github.com/yxr1995-maker/magpie-sidrune.git"},"scripts":{"test":"node --test"},"type":"module","version":"0.1.0"}
+{
+  "bugs": {
+    "url": "https://github.com/yxr1995-maker/magpie-sidrune/issues"
+  },
+  "description": "Sidrune AI provider for Magpie with native welfare check-in (sign-in, lottery, welfare exchange)",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./server": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "opencode2.mjs",
+    "src",
+    "scripts",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "homepage": "https://github.com/yxr1995-maker/magpie-sidrune#readme",
+  "keywords": [
+    "checkin",
+    "magpie",
+    "magpie-plugin",
+    "opencode",
+    "opencode-auth",
+    "opencode-plugin",
+    "sidrune"
+  ],
+  "license": "MIT",
+  "magpie": {
+    "name": "Sidrune AI (cn.sidrune.ai)",
+    "icon": "https://cn.sidrune.ai/favicon.ico",
+    "maxConcurrency": 2,
+    "summary": {
+      "en": "Sidrune AI plugin: credential sign-in, daily check-in, lottery, welfare exchange & group keys.",
+      "zh": "Sidrune AI 插件：访问凭证登录、每日签到、抽奖、福利兑换与全分组建 key。"
+    }
+  },
+  "main": "./index.mjs",
+  "name": "magpie-sidrune",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yxr1995-maker/magpie-sidrune.git"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
