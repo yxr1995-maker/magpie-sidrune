@@ -1,0 +1,4 @@
+node_modules/
+sidrune-providers.json
+*.local.json
+.env
