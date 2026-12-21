@@ -1,13 +1,20 @@
 # magpie-sidrune
 
+[![CI](https://github.com/yxr1995-maker/magpie-sidrune/actions/workflows/ci.yml/badge.svg)](https://github.com/yxr1995-maker/magpie-sidrune/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/yxr1995-maker/magpie-sidrune)](https://github.com/yxr1995-maker/magpie-sidrune/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Sidrune AI 的独立 Magpie 插件，不依赖高级供应商。凭证走 Magpie 原生登录（访问凭证），签到走原生 `auth.checkin`，结果显示在供应商卡片上。
 
 ## 安装
 
+从 [Releases](https://github.com/yxr1995-maker/magpie-sidrune/releases) 下载源码包解压后，在目录里执行：
+
 ```sh
-magpie plugin add "$PWD"        # 本地目录
-# 或发布到 npm 后：magpie plugin add magpie-sidrune
+magpie plugin add "$PWD"
 ```
+
+本地开发目录同样可用上面的命令。版本变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 装好后供应商列表出现 **Sidrune AI**（`sidrune`），模型列表登录后从 `/v1/models` 实时拉取。
 
