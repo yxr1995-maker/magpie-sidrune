@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-23
+
+### Added
+
+- 登录后自动获取全部分组：列出分组、逐组复用已有 key 或创建 `magpie-<分组>` key，API key 改为可选（只填 refresh token 即可登录）。
+- 各分组模型按 `<分组>/<模型>` 前缀暴露给 Magpie 路由，显示名带分组与倍率。
+
+### Changed
+
+- 福利接口收敛为实测真实路径（2026-12-23 对照 cn.sidrune.ai 前端 bundle welfare chunk 原文）：状态 `GET /api/v1/welfare/profile`、签到 `POST /api/v1/welfare/checkin`（无请求体）、抽奖 `POST /api/v1/welfare/draw`（无请求体）、兑换 `POST /api/v1/welfare/exchange/balance`，去掉全部推断候选路径。
+- 限时抽奖改为 `GET /api/v1/lottery/activities` 找 registering 且未 registered 的轮次，`POST /api/v1/lottery/rounds/{id}/register` 报名。
+- 分组 `GET /api/v1/groups/available` 与 key 列表 `GET /api/v1/keys` 已验证存在（401 对照 404），分组候选路径收敛为一条。
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

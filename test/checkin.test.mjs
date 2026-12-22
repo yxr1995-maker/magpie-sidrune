@@ -12,17 +12,21 @@ test("Sidrune checkin: sign-in, draw, limited, exchange", async () => {
     const u = String(url), method = init.method ?? "GET";
     calls.push(`${method} ${u}`);
     if (u.endsWith("api/v1/auth/refresh")) return json({ code: 0, data: { access_token: "at-1", refresh_token: "rt-2" } });
-    if (u.endsWith("api/v1/welfare/status"))
+    if (u.endsWith("api/v1/welfare/profile"))
       return json({ code: 0, data: { checked_in: false, welfare_balance: 5, lottery_chances: 1, total_consumed: 100, streak: 3 } });
     if (u.endsWith("api/v1/welfare/checkin"))
       return json({ code: 0, data: { reward: 2, welfare_balance: 7, streak: 4 } });
-    if (u.endsWith("api/v1/welfare/lottery/draw"))
+    if (u.endsWith("api/v1/welfare/draw"))
       return json({ code: 0, data: { prize_amount: 1, welfare_balance: 8, lottery_chances: 0 } });
-    if (u.endsWith("api/v1/welfare/limited-lottery"))
-      return json({ code: 0, data: { activities: [{ id: "a1", free: true, active: true }] } });
-    if (u.includes("limited-lottery/a1/join"))
+    if (u.endsWith("api/v1/lottery/activities"))
+      return json({ code: 0, data: [{ id: "act1", rounds: [
+        { id: "r1", status: "registering", registered: false },
+        { id: "r2", status: "registering", registered: true },
+        { id: "r3", status: "drawn", registered: false },
+      ] }] });
+    if (u.includes("lottery/rounds/r1/register"))
       return json({ code: 0, data: { prize_amount: 0.5, welfare_balance: 8.5 } });
-    if (u.endsWith("api/v1/welfare/exchange")) {
+    if (u.endsWith("api/v1/welfare/exchange/balance")) {
       assert.equal(JSON.parse(init.body).amount, 8.5);
       return json({ code: 0, data: { exchanged_amount: 8.5, welfare_balance: 0 } });
     }
@@ -41,7 +45,7 @@ test("Sidrune checkin: balance gate returns ineligible", async () => {
   const fetchImpl = async (url) => {
     const u = String(url);
     if (u.endsWith("api/v1/auth/refresh")) return json({ code: 0, data: { access_token: "at" } });
-    if (u.endsWith("api/v1/welfare/status")) return json({ code: 0, data: { checked_in: false } });
+    if (u.endsWith("api/v1/welfare/profile")) return json({ code: 0, data: { checked_in: false } });
     if (u.endsWith("api/v1/welfare/checkin")) return json({ message: "请先在本站发起一次 API 调用后再参与签到" }, 400);
     return json({}, 404);
   };
