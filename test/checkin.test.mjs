@@ -52,3 +52,20 @@ test("Sidrune checkin: balance gate returns ineligible", async () => {
   const result = await sidruneCheckin({ session: { refreshToken: "rt", accessToken: "" }, fetchImpl });
   assert.equal(result.outcome, "ineligible");
 });
+
+import { sidruneUsage } from "../src/sidrune.mjs";
+test("Sidrune usage: account + welfare balance windows", async () => {
+  const fetchImpl = async (url) => {
+    const u = String(url);
+    const body = u.includes("auth/refresh") ? { code: 0, data: { access_token: "a" } }
+      : u.includes("auth/me") ? { code: 0, data: { username: "eran", balance: 3.14 } }
+      : { code: 0, data: { welfare_balance: 0.14, lottery_chances: 2 } };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  const r = await sidruneUsage({ session: { refreshToken: "r", accessToken: "" }, fetchImpl });
+  assert.equal(r.balance, "$3.14");
+  assert.equal(r.windows.length, 2);
+  assert.match(r.windows[1].display, /福利余额 \$0\.14；抽奖次数 2/);
+  const noToken = await sidruneUsage({ session: {}, fetchImpl });
+  assert.match(noToken.error, /refresh token/);
+});

@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/yxr1995-maker/magpie-sidrune)](https://github.com/yxr1995-maker/magpie-sidrune/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Sidrune AI 的独立 Magpie 插件，不依赖高级供应商。凭证走 Magpie 原生登录（访问凭证），签到走原生 `auth.checkin`，结果显示在供应商卡片上。
+Sidrune AI 的独立 Magpie 插件，不依赖高级供应商。凭证走 Magpie 原生登录（访问凭证），签到走原生 `auth.checkin`、额度走原生 `auth.usage`（账户余额 + 福利余额），结果显示在供应商卡片上。旧版手动填 key 登录的没有 refresh token，需移除供应商后重新登录填 refresh token 才能显示余额并自动签到。
 
 ## 安装
 

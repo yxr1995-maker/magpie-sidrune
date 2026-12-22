@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-23
+
+### Added
+
+- 原生 `auth.usage` 额度显示：账户余额（`GET /api/v1/auth/me`，bundle 核实路径）+ 福利余额与抽奖次数（`GET /api/v1/welfare/profile`），主窗口 `balanceText` 显示账户余额，修复供应商卡片「暂无额度数据」。
+
+### Fixed
+
+- 签到/额度在旧版手动填 key 登录（无 refresh token）时明确提示移除供应商后重新登录填 refresh token，不再静默无入口；面板请求客户端统一，401 自动刷新重试。
+
 ## [0.1.1] - 2026-12-23
 
 ### Added

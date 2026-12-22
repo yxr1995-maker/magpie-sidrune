@@ -19,6 +19,7 @@ import { ensureGroupKeys, groupModels } from "./groups.mjs";
 export { SIDRUNE };
 export const PATHS = {
   refresh: ["api/v1/auth/refresh"],
+  me: ["api/v1/auth/me"],
   status: ["api/v1/welfare/profile"],
   checkin: ["api/v1/welfare/checkin"],
   draw: ["api/v1/welfare/draw"],
@@ -54,11 +55,8 @@ function failure(stage, res) {
 }
 
 // session: { refreshToken, accessToken } mutated in place on rotation.
-export async function sidruneCheckin({ session, fetchImpl = globalThis.fetch } = {}) {
-  if (!session?.refreshToken)
-    return { outcome: "ineligible", message: "请在登录凭证里填写 Sidrune 网页 refresh token" };
+export function panelClient({ session, fetchImpl = globalThis.fetch } = {}) {
   let refreshAttempted = false;
-
   const request = async (path, method = "GET", body, authenticate = true) => {
     const headers = {};
     if (authenticate && session.accessToken) headers.authorization = `Bearer ${session.accessToken}`;
@@ -80,6 +78,7 @@ export async function sidruneCheckin({ session, fetchImpl = globalThis.fetch } =
     return true;
   };
   const call = async (paths, method = "GET", body) => {
+    if (!session.accessToken && !refreshAttempted) await refresh();
     let res = await request(paths[0], method, body);
     if (res.status === 401 && !refreshAttempted && await refresh())
       res = await request(paths[0], method, body);
@@ -87,10 +86,45 @@ export async function sidruneCheckin({ session, fetchImpl = globalThis.fetch } =
       res = await request(paths[i], method, body);
     return res;
   };
+  return { call, refresh };
+}
 
-  if (!session.accessToken && !await refresh())
-    return { outcome: "failed", message: "Sidrune refresh token 换取 access token 失败，请检查 refresh token" };
+export async function sidruneUsage({ session, fetchImpl = globalThis.fetch } = {}) {
+  if (!session?.refreshToken)
+    return { error: "请重新登录 Sidrune 并填写网页 refresh token，才能显示余额并自动签到", windows: [] };
+  const { call } = panelClient({ session, fetchImpl });
+  const [me, welfare] = await Promise.all([call(PATHS.me), call(PATHS.status)]);
+  const windows = [], errors = [];
+  let user = "";
+  if (me.ok) {
+    user = String(pick(me.data, "username", "name", "email") ?? "").trim();
+    const balance = pickAmount(me.data, "balance", "available_balance", "credit", "quota", "amount");
+    if (balance !== undefined) windows.push({
+      name: "账户余额", balance, unit: "USD", aside: false,
+      balanceText: `$${balance.toFixed(2)}`,
+      display: `账户余额 $${balance.toFixed(2)}`,
+    }); else errors.push("账户信息里没有余额字段");
+  } else errors.push(failure("读取账户余额", me).message);
+  if (welfare.ok) {
+    const wb = pickAmount(welfare.data, "welfare_balance", "welfareBalance", "points", "welfare_points");
+    const chances = pickAmount(welfare.data, "lottery_chances", "chances");
+    if (wb !== undefined) windows.push({
+      name: "福利余额", balance: wb, unit: "USD", aside: true,
+      balanceText: `$${wb.toFixed(2)}`,
+      display: `福利余额 $${wb.toFixed(2)}${chances !== undefined ? `；抽奖次数 ${chances}` : ""}`,
+    });
+  } else errors.push(failure("读取福利余额", welfare).message);
+  if (!windows.length)
+    return { error: errors.join("；") || "额度读取失败，请稍后重试", windows: [],
+      ...(errors.some((e) => /失效|无权限/.test(e)) ? { signIn: "expired" } : {}) };
+  return { plan: "Sidrune", ...(user ? { user } : {}),
+    balance: windows[0].balanceText, windows };
+}
 
+export async function sidruneCheckin({ session, fetchImpl = globalThis.fetch } = {}) {
+  if (!session?.refreshToken)
+    return { outcome: "ineligible", message: "请重新登录 Sidrune 并填写网页 refresh token，才能自动签到" };
+  const { call } = panelClient({ session, fetchImpl });
   const statusRes = await call(PATHS.status);
   if (!statusRes.ok) return failure("读取福利状态", statusRes);
   const status = statusRes.data;
@@ -241,10 +275,17 @@ export function createSidrunePlugin({ fetchImpl = globalThis.fetch } = {}) {
         if (!auth?.key) return {};
         return { baseURL: SIDRUNE.apiBase, apiKey: auth.key };
       },
+      async usage(getAuth) {
+        const auth = await getAuth();
+        const refreshToken = auth?.metadata?.refreshToken;
+        if (!refreshToken)
+          return { error: "当前登录没有网页 refresh token（旧版手动填 key 登录）；移除供应商后重新登录、填 refresh token，即可显示余额并自动签到", windows: [] };
+        return sidruneUsage({ session: sessionFor(refreshToken), fetchImpl });
+      },
       async checkin(getAuth) {
         const auth = await getAuth();
         const refreshToken = auth?.metadata?.refreshToken;
-        if (!refreshToken) return { outcome: "ineligible", message: "请先登录 Sidrune（填 API key + 网页 refresh token）" };
+        if (!refreshToken) return { outcome: "ineligible", message: "当前登录没有网页 refresh token（旧版手动填 key 登录）；移除供应商后重新登录、填 refresh token，即可自动签到" };
         return sidruneCheckin({ session: sessionFor(refreshToken), fetchImpl });
       },
     },
